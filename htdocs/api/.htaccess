@@ -1,0 +1,15 @@
+Options -Indexes
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Preserve Authorization header on CGI/FastCGI Apache hosts
+  RewriteCond %{HTTP:Authorization} ^(.*)
+  RewriteRule .* - [e=HTTP_AUTHORIZATION:%1]
+
+  # Prevent direct browser access to internal PHP helper/route subdirectories
+  RewriteRule ^(middleware|routes)(/|$) - [F,L]
+
+  # Route everything under /api/ through index.php
+  RewriteCond %{REQUEST_URI} !/index\.php$
+  RewriteRule ^ index.php [QSA,L]
+</IfModule>

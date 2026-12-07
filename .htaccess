@@ -1,0 +1,44 @@
+# ============================================================================
+# ISOSENTINEL Cyber Security Academy — Root Apache .htaccess (InfinityFree)
+# ============================================================================
+Options -Indexes -MultiViews
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Block direct HTTP access to hidden files, configs, SQL dumps, SQLite DBs, and source/dev files
+<FilesMatch "(^\.|^composer\.(json|lock)$|^package(-lock)?\.json$|\.(sql|db|sqlite|sqlite3|log|ini|env|bak|sh|ts|tsx)$)">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Block direct access to protected internal directories
+  RewriteRule ^(config|database|server|src|node_modules|\.git|\.vscode)(/|$) - [F,L]
+
+  # Preserve Authorization header if forwarded
+  RewriteCond %{HTTP:Authorization} ^(.*)
+  RewriteRule .* - [e=HTTP_AUTHORIZATION:%1]
+
+  # Route all /api/* requests to PHP API front controller
+  RewriteRule ^api(/.*)?$ api/index.php [QSA,L]
+
+  # Serve existing static files (JS, CSS, images, /uploads/*, favicon) directly
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # Fallback all remaining routes to React Router SPA entry point
+  RewriteRule ^ index.html [L]
+</IfModule>

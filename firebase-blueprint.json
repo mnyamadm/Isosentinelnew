@@ -1,0 +1,375 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Registered student or staff account profile.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "photoURL": { "type": "string", "maxLength": 1000 },
+        "role": { "type": "string", "enum": ["student", "admin", "instructor", "content_editor"] },
+        "accountStatus": { "type": "string", "enum": ["active", "suspended"] },
+        "bio": { "type": "string", "maxLength": 600 },
+        "adminNotes": { "type": "string", "maxLength": 1000 },
+        "enrolledCourseIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "lastLoginAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "email", "role", "accountStatus", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized administrator, instructor, or content editor record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["admin", "instructor", "content_editor"] },
+        "status": { "type": "string", "enum": ["active", "revoked"] },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "fullName", "role", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "BootstrapConfig": {
+      "title": "BootstrapConfig",
+      "description": "One-time first administrator setup lock record.",
+      "type": "object",
+      "properties": {
+        "initialized": { "type": "boolean" },
+        "firstAdminUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "firstAdminEmail": { "type": "string", "format": "email", "maxLength": 254 },
+        "lockedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["initialized", "firstAdminUid", "firstAdminEmail", "lockedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Curriculum category / educational pillar.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "icon": { "type": "string", "maxLength": 60 },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "color": { "type": "string", "maxLength": 40 },
+        "displayOrder": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "slug", "status", "createdAt", "updatedAt"]
+    },
+    "Course": {
+      "title": "Course",
+      "description": "Structured cybersecurity academy course.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "shortDescription": { "type": "string", "maxLength": 400 },
+        "description": { "type": "string", "maxLength": 8000 },
+        "categoryIds": { "type": "array" },
+        "thumbnailUrl": { "type": "string", "maxLength": 1000 },
+        "icon": { "type": "string", "maxLength": 60 },
+        "difficulty": { "type": "string", "enum": ["Beginner", "Intermediate", "Advanced", "Expert"] },
+        "instructorId": { "type": "string", "maxLength": 128 },
+        "instructorName": { "type": "string", "maxLength": 120 },
+        "learningObjectives": { "type": "array" },
+        "prerequisites": { "type": "array" },
+        "estimatedDuration": { "type": "string", "maxLength": 80 },
+        "language": { "type": "string", "maxLength": 60 },
+        "displayOrder": { "type": "number" },
+        "seoTitle": { "type": "string", "maxLength": 160 },
+        "seoDescription": { "type": "string", "maxLength": 320 },
+        "status": { "type": "string", "enum": ["draft", "published", "archived"] },
+        "publishedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "slug", "status", "createdAt", "updatedAt"]
+    },
+    "Lesson": {
+      "title": "Lesson",
+      "description": "Rich-text lesson module authored in Word-like notes editor.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "courseId": { "type": "string", "maxLength": 128 },
+        "categoryId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "subtitle": { "type": "string", "maxLength": 240 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 220 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "contentJSON": { "type": "object" },
+        "sanitizedContentHTML": { "type": "string", "maxLength": 450000 },
+        "attachments": { "type": "array" },
+        "videoReferences": { "type": "array" },
+        "learningObjectives": { "type": "array" },
+        "lessonOrder": { "type": "number" },
+        "estimatedDuration": { "type": "string", "maxLength": 60 },
+        "tags": { "type": "array" },
+        "icon": { "type": "string", "maxLength": 60 },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 120 },
+        "publishedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "categoryId", "title", "slug", "status", "authorId", "createdAt", "updatedAt"]
+    },
+    "VideoItem": {
+      "title": "VideoItem",
+      "description": "Tutorial video entry linked to Storage or trusted embed URL.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "courseId": { "type": "string", "maxLength": 128 },
+        "categoryId": { "type": "string", "maxLength": 128 },
+        "videoUrl": { "type": "string", "maxLength": 1500 },
+        "storagePath": { "type": "string", "maxLength": 500 },
+        "thumbnailUrl": { "type": "string", "maxLength": 1500 },
+        "duration": { "type": "string", "maxLength": 40 },
+        "tags": { "type": "array" },
+        "displayOrder": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "videoUrl", "status", "createdAt", "updatedAt"]
+    },
+    "MediaItem": {
+      "title": "MediaItem",
+      "description": "Uploaded Firebase Storage asset metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 255 },
+        "originalName": { "type": "string", "minLength": 1, "maxLength": 255 },
+        "storagePath": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "downloadURL": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "mimeType": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "size": { "type": "number" },
+        "folder": { "type": "string", "enum": ["cms-media", "lesson-docs", "course-assets", "videos"] },
+        "uploadedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "fileName", "storagePath", "downloadURL", "mimeType", "size", "folder", "uploadedBy", "createdAt"]
+    },
+    "Assessment": {
+      "title": "Assessment",
+      "description": "Assessment/quiz metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "courseId": { "type": "string", "maxLength": 128 },
+        "lessonId": { "type": "string", "maxLength": 128 },
+        "difficulty": { "type": "string", "enum": ["Beginner", "Intermediate", "Advanced", "Expert"] },
+        "duration": { "type": "number" },
+        "passingScore": { "type": "number" },
+        "maximumAttempts": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "duration", "passingScore", "maximumAttempts", "status", "createdAt", "updatedAt"]
+    },
+    "AssessmentQuestion": {
+      "title": "AssessmentQuestion",
+      "description": "Question prompt with server-sealed AES-GCM grading key.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "assessmentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "question": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "questionType": { "type": "string", "enum": ["multiple_choice", "true_false", "multiple_select", "short_answer"] },
+        "options": { "type": "array" },
+        "points": { "type": "number" },
+        "difficulty": { "type": "string", "enum": ["Beginner", "Intermediate", "Advanced", "Expert"] },
+        "order": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "sealedKey": { "type": "string", "maxLength": 8000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "assessmentId", "question", "questionType", "points", "status", "createdAt", "updatedAt"]
+    },
+    "AnswerKeySecret": {
+      "title": "AnswerKeySecret",
+      "description": "Admin-only plaintext answer key subdocument.",
+      "type": "object",
+      "properties": {
+        "correctAnswer": { "type": "string", "maxLength": 1000 },
+        "explanation": { "type": "string", "maxLength": 2000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["correctAnswer", "updatedAt"]
+    },
+    "AssessmentAttempt": {
+      "title": "AssessmentAttempt",
+      "description": "Graded student assessment submission.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "assessmentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "assessmentTitle": { "type": "string", "maxLength": 200 },
+        "submittedAnswers": { "type": "object" },
+        "score": { "type": "number" },
+        "percentage": { "type": "number" },
+        "passed": { "type": "boolean" },
+        "attemptNumber": { "type": "number" },
+        "timeTaken": { "type": "number" },
+        "submittedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "studentId", "assessmentId", "score", "percentage", "passed", "attemptNumber", "submittedAt"]
+    },
+    "StudentProgress": {
+      "title": "StudentProgress",
+      "description": "Cloud-synced lesson and quiz completion progress.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "courseId": { "type": "string", "maxLength": 128 },
+        "completedLessonIds": { "type": "array" },
+        "passedAssessmentIds": { "type": "array" },
+        "lastAccessedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "studentId", "completedLessonIds", "passedAssessmentIds", "updatedAt"]
+    },
+    "Certificate": {
+      "title": "Certificate",
+      "description": "Issued completion certificate record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "certificateId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "courseId": { "type": "string", "maxLength": 128 },
+        "assessmentId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "courseTitle": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "score": { "type": "number" },
+        "issueDate": { "type": "string", "format": "date-time" },
+        "verificationStatus": { "type": "string", "enum": ["verified", "revoked"] }
+      },
+      "required": ["id", "certificateId", "studentId", "studentName", "courseTitle", "score", "issueDate", "verificationStatus"]
+    },
+    "CertificateVerification": {
+      "title": "CertificateVerification",
+      "description": "Public minimal verification lookup record without student PII.",
+      "type": "object",
+      "properties": {
+        "certificateId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "courseTitle": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "score": { "type": "number" },
+        "issueDate": { "type": "string", "format": "date-time" },
+        "verificationStatus": { "type": "string", "enum": ["verified", "revoked"] }
+      },
+      "required": ["certificateId", "studentId", "studentName", "courseTitle", "score", "issueDate", "verificationStatus"]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Public contact command inquiry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["unread", "read", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "email", "subject", "message", "status", "createdAt"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "Targeted user or global notification.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "recipientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "type": { "type": "string", "enum": ["info", "success", "warning", "security"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "recipientId", "title", "message", "type", "read", "createdAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Immutable admin audit trail record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 254 },
+        "action": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "resourceType": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "resourceId": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorId", "action", "resourceType", "createdAt"]
+    },
+    "AppSettings": {
+      "title": "AppSettings",
+      "description": "Public website branding and contact configuration.",
+      "type": "object",
+      "properties": {
+        "applicationName": { "type": "string", "maxLength": 120 },
+        "applicationDescription": { "type": "string", "maxLength": 500 },
+        "heroTitle": { "type": "string", "maxLength": 200 },
+        "heroSubtitle": { "type": "string", "maxLength": 500 },
+        "contactEmail": { "type": "string", "maxLength": 254 },
+        "whatsappNumber": { "type": "string", "maxLength": 40 },
+        "headquarters": { "type": "string", "maxLength": 160 },
+        "defaultLanguage": { "type": "string", "maxLength": 60 },
+        "certificateIssuerName": { "type": "string", "maxLength": 120 },
+        "certificateIssuerTitle": { "type": "string", "maxLength": 160 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["applicationName", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "User accounts" },
+    "/admins/{adminUid}": { "schema": { "$ref": "#/entities/AdminRecord" }, "description": "Admin directory" },
+    "/bootstrapConfig/{docId}": { "schema": { "$ref": "#/entities/BootstrapConfig" }, "description": "One-time bootstrap lock" },
+    "/categories/{categoryId}": { "schema": { "$ref": "#/entities/Category" }, "description": "Curriculum categories" },
+    "/courses/{courseId}": { "schema": { "$ref": "#/entities/Course" }, "description": "Curriculum courses" },
+    "/lessons/{lessonId}": { "schema": { "$ref": "#/entities/Lesson" }, "description": "Rich-text lesson modules" },
+    "/videos/{videoId}": { "schema": { "$ref": "#/entities/VideoItem" }, "description": "Tutorial videos" },
+    "/media/{mediaId}": { "schema": { "$ref": "#/entities/MediaItem" }, "description": "Uploaded media assets" },
+    "/assessments/{assessmentId}": { "schema": { "$ref": "#/entities/Assessment" }, "description": "Quizzes and assessments" },
+    "/assessmentQuestions/{questionId}": { "schema": { "$ref": "#/entities/AssessmentQuestion" }, "description": "Assessment question prompts" },
+    "/assessmentQuestions/{questionId}/answerKey/{secretId}": { "schema": { "$ref": "#/entities/AnswerKeySecret" }, "description": "Admin-only answer keys" },
+    "/assessmentAttempts/{attemptId}": { "schema": { "$ref": "#/entities/AssessmentAttempt" }, "description": "Graded student attempts" },
+    "/studentProgress/{studentId}": { "schema": { "$ref": "#/entities/StudentProgress" }, "description": "Student progress" },
+    "/certificates/{certificateId}": { "schema": { "$ref": "#/entities/Certificate" }, "description": "Issued certificates" },
+    "/certificateVerifications/{certificateId}": { "schema": { "$ref": "#/entities/CertificateVerification" }, "description": "Public verification records" },
+    "/contactMessages/{messageId}": { "schema": { "$ref": "#/entities/ContactMessage" }, "description": "Contact messages" },
+    "/notifications/{notificationId}": { "schema": { "$ref": "#/entities/AppNotification" }, "description": "User notifications" },
+    "/activityLogs/{logId}": { "schema": { "$ref": "#/entities/ActivityLog" }, "description": "Audit logs" },
+    "/settings/{settingId}": { "schema": { "$ref": "#/entities/AppSettings" }, "description": "Public app settings" }
+  }
+}
